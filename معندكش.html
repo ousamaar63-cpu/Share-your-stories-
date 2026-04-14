@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unteck Strosi - منصة القصص</title>
+  <style>
+:root {
+  --bg: #0f0f12; --text: #fff; --nav-bg: #16161a; --card-bg: #1c1c22;
+  --accent: #6a00ff; --accent2: #ff6600; --border: #2a2a35;
+  --input-bg: #222; --muted: #aaa; --radius: 12px;
+}
+body.dark {
+  --bg: #e8e8ec; --text: #111; --nav-bg: #fff; --card-bg: #fff;
+  --accent: #5a00dd; --accent2: #e65c00; --border: #ccc;
+  --input-bg: #f0f0f0; --muted: #666;
+}
+
+html, body { width: 100% !important; min-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow-x: hidden; }
+html { font-size: clamp(14px, 1.4vw, 18px); }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh; display: flex; flex-direction: column; transition: 0.3s; line-height: 1.6;
+}
+
+header { position: fixed; top: 0; width: 100% !important; z-index: 1000; left: 0; }
+nav {
+  background: var(--nav-bg); padding: clamp(10px, 1.5vw, 16px);
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2); flex-wrap: wrap; gap: 10px; width: 100%;
+}
+.logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.logo span { font-weight: 700; font-size: clamp(16px, 2vw, 20px); }
+.nav-btns { display: flex; gap: clamp(6px, 1vw, 10px); flex-wrap: wrap; }
+
+.nav-link {
+  color: var(--muted); text-decoration: none; font-weight: 500;
+  padding: 6px 12px; border-radius: 8px; transition: 0.2s; cursor: pointer;
+  font-size: 0.95rem; display: inline-flex; align-items: center; gap: 5px;
+  background: transparent; border: none;
+}
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,0.08); transform: translateY(-1px); }
+body.dark .nav-link:hover { background: rgba(0,0,0,0.06); }
+.nav-link-highlight { color: var(--accent); font-weight: 700; }
+.nav-link-highlight:hover { color: var(--accent2); }
+.nav-icon { font-size: 1.2rem; padding: 6px 8px; }
+
+button {
+  padding: clamp(6px, 1vw, 10px) clamp(12px, 2vw, 18px); border: none;
+  border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 500; font-size: 0.95rem;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  padding: clamp(10px, 1.5vw, 14px) clamp(16px, 2.5vw, 26px); border-radius: var(--radius); font-size: 1rem;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(106,0,255,0.4); }
+.btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+.btn-outline:hover { background: var(--accent); color: #fff; }
+.toggle-dark {
+  background: #444; color: #fff; border-radius: 50%;
+  width: clamp(32px, 4vw, 40px); height: clamp(32px, 4vw, 40px);
+  padding: 0; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+body.dark .toggle-dark { background: #ddd; color: #111; }
+
+.area {
+  display: none; padding: clamp(90px, 12vw, 120px) clamp(15px, 3vw, 30px) 40px;
+  min-height: 100vh; animation: fade 0.4s ease; width: 100%;
+}
+.area.active { display: block; }
+@keyframes fade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.card {
+  background: var(--card-bg); padding: clamp(25px, 3vw, 40px); border-radius: 16px;
+  max-width: clamp(350px, 45vw, 550px); width: 90%;
+  margin: clamp(60px, 8vw, 100px) auto 0; box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+.auth-card { text-align: center; }
+.input-group {
+  display: flex; align-items: center; background: var(--input-bg);
+  padding: clamp(8px, 1.2vw, 12px); border-radius: 10px; margin-bottom: 12px;
+}
+.input-group input {
+  background: transparent; border: none; color: var(--text); width: 100%;
+  outline: none; padding-right: 10px; font-size: clamp(14px, 1.5vw, 16px);
+}
+.full-width { width: 100%; margin-top: 10px; }
+.toggle-auth { margin-top: 15px; color: var(--muted); font-size: 0.85rem; }
+.toggle-auth a { color: var(--accent); text-decoration: none; cursor: pointer; }
+
+.hero-section { text-align: center; padding: clamp(30px, 6vw, 60px) 0; }
+.hero-title {
+  font-size: clamp(2.8rem, 8vw, 5rem); font-weight: 900; line-height: 1.1; margin-bottom: 15px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2), #ffffff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% auto;
+  animation: glowText 4s linear infinite;
+}
+@keyframes glowText { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.5rem); color: var(--muted); margin-bottom: 35px;
+  max-width: 700px; margin: 0 auto 35px; line-height: 1.6;
+}
+.hero-btn { margin: 0 auto; display: block; padding: clamp(14px, 2vw, 18px) clamp(35px, 6vw, 60px); font-size: clamp(1rem, 2vw, 1.3rem); box-shadow: 0 8px 25px rgba(106,0,255,0.4); }
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-align: center; font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 10px;
+}
+.divider { width: 60%; margin: 20px auto; border: none; border-top: 2px solid var(--border); }
+
+.search-box {
+  width: 100%; max-width: 500px; margin: 0 auto 30px;
+  display: flex; gap: 10px;
+}
+.search-box input {
+  flex: 1; padding: 10px 15px; background: var(--input-bg);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+  font-size: 0.95rem;
+}
+.search-box button { padding: 10px 20px; }
+
+.stories-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 22vw, 300px), 1fr));
+  gap: clamp(15px, 2vw, 24px); padding: 20px 0; width: 100%;
+}
+.story-card {
+  background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden; display: flex; flex-direction: column; position: relative; width: 100%;
+}
+.story-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.card-cover { width: 100%; height: clamp(120px, 18vw, 200px); object-fit: cover; display: block; background: #1a1a22; }
+.card-placeholder {
+  width: 100%; height: clamp(120px, 18vw, 200px); display: flex; align-items: center;
+  justify-content: center; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white; font-size: clamp(28px, 4vw, 45px);
+}
+.card-content { padding: clamp(12px, 1.5vw, 18px); flex: 1; display: flex; flex-direction: column; }
+.card-content h4 {
+  margin: 0 0 6px; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.3;
+  color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-content p {
+  margin: 0 0 8px; font-size: clamp(0.85rem, 1.2vw, 1rem); color: var(--muted);
+  line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-content small { font-size: clamp(0.75rem, 1.1vw, 0.85rem); color: var(--muted); margin-top: auto; }
+.like-btn-mini {
+  position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); border: none;
+  color: #fff; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;
+  cursor: pointer; backdrop-filter: blur(4px); z-index: 2; transition: 0.2s;
+}
+.like-btn-mini:hover { background: #ffe0e0; color: #e74c3c; }
+
+.story-box {
+  width: 100%; max-width: clamp(600px, 85vw, 1000px); min-height: clamp(300px, 50vh, 500px);
+  padding: clamp(15px, 2.5vw, 25px); background: var(--input-bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px; font-size: clamp(16px, 1.8vw, 20px);
+  resize: vertical; margin-bottom: 20px; outline: none; font-family: inherit;
+}
+.story-input {
+  width: 100%; max-width: clamp(500px, 70vw, 600px); padding: clamp(10px, 1.5vw, 14px);
+  background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; font-size: clamp(14px, 1.5vw, 16px); margin-bottom: 15px; outline: none;
+}
+.image-upload {
+  width: 100%; max-width: clamp(450px, 65vw, 700px); height: clamp(150px, 20vw, 200px);
+  background: var(--input-bg); border-radius: 16px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; overflow: hidden; margin-bottom: 20px;
+  border: 2px dashed var(--border); position: relative;
+}
+.image-upload img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+.image-upload span { position: relative; z-index: 1; color: var(--muted); font-size: 1rem; }
+.btns-row { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+.story-reader {
+  max-width: clamp(700px, 90vw, 1200px); margin: 0 auto; background: var(--card-bg);
+  padding: clamp(25px, 4vw, 50px); border-radius: 20px; border: 1px solid var(--border);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25); width: 100%;
+}
+.reader-meta {
+  color: var(--muted); font-size: clamp(13px, 1.4vw, 16px); margin: 10px 0 30px;
+  text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 15px;
+}
+.reader-content {
+  font-size: clamp(17px, 2vw, 22px); line-height: 2;
+  white-space: pre-wrap; color: var(--text); text-align: justify;
+}
+.like-container { margin-top: 40px; padding-top: 25px; border-top: 1px solid var(--border); }
+.like-btn-large {
+  background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; border: none;
+  padding: clamp(12px, 1.8vw, 16px) clamp(20px, 3.5vw, 32px); border-radius: 35px;
+  font-size: clamp(15px, 1.6vw, 18px); cursor: pointer; transition: 0.3s;
+}
+.like-btn-large:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255,71,87,0.5); }
+
+.socials { display: flex; justify-content: center; gap: clamp(15px, 2.5vw, 30px); margin-bottom: 15px; }
+.soc-icon {
+  width: clamp(42px, 5.5vw, 55px); height: clamp(42px, 5.5vw, 55px); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; text-decoration: none;
+  color: #fff; font-weight: bold; transition: 0.3s; font-size: clamp(16px, 2vw, 20px);
+}
+.soc-icon:hover { transform: translateY(-5px); }
+.github { background: #24292e; }
+.google { background: #ffffff !important; color: #111 !important; border: 1px solid #ddd; font-weight: 800; }
+.google:hover { background: #f8f9fa !important; transform: translateY(-5px); }
+.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+footer {
+  background: var(--nav-bg); padding: clamp(20px, 2.5vw, 30px); text-align: center;
+  margin-top: auto; border-top: 1px solid var(--border); width: 100%;
+}
+footer hr { width: 70%; border-color: var(--border); margin: 15px auto; }
+footer p { font-size: clamp(13px, 1.3vw, 16px); }
+
+.logo-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #6a00ff, #ff6600);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.logo-u {
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #6a00ff, #ff6600);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  z-index: 1;
+}
+
+.footer-logo {
+  display: inline-block;
+  margin-bottom: 20px;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+.footer-logo:hover {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.footer-logo:hover .logo-circle {
+  box-shadow: 0 8px 20px rgba(106, 0, 255, 0.3);
+}
+
+.notification {
+  position: fixed; top: 20px; right: 20px; background: var(--card-bg);
+  padding: 15px 20px; border-radius: 8px; border-left: 4px solid var(--accent);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 2000;
+  animation: slideIn 0.3s ease; max-width: 300px;
+}
+@keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+@media (max-width: 650px) {
+  nav { flex-direction: column; gap: 12px; padding: 12px; }
+  .nav-btns { width: 100%; justify-content: center; }
+  .stories-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card-cover, .card-placeholder { height: 100px; }
+  .card { width: 95%; margin-top: 40px; }
+  .search-box { flex-direction: column; }
+}
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo" onclick="showArea('area2')">
+        <svg width="32" height="32" viewBox="0 0 100 100">
+          <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6a00ff"/><stop offset="100%" stop-color="#ff6600"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="url(#g)" stroke-width="4"/>
+          <text x="50" y="65" font-size="40" font-weight="bold" fill="url(#g)" text-anchor="middle">U</text>
+        </svg>
+        <span>Unteck Strosi</span>
+      </div>
+      <div class="nav-btns" id="mainNav" style="display:none;">
+        <a href="#" class="nav-link" onclick="showArea('area2');return false;">🏠 أساسية</a>
+        <a href="#" class="nav-link" onclick="showArea('area3');return false;">📚 قصص</a>
+        <a href="#" class="nav-link nav-link-highlight" onclick="showArea('area5');return false;">✍️ إنشاء</a>
+        <a href="#" class="nav-link" onclick="showArea('area4');return false;">👤 حساب</a>
+        <a href="#" class="nav-link nav-icon" onclick="toggleDark();return false;" title="الوضع الليلي">🌗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="area1" class="area active">
+      <div class="card auth-card">
+        <h2 id="authTitle">تسجيل الدخول</h2>
+        <p id="authDesc">أدخل بريدك وكلمة المرور للمتابعة</p>
+        <form id="authForm" onsubmit="handleAuth(event)">
+          <div class="input-group"><span>📧</span><input type="email" id="authEmail" placeholder="البريد الإلكتروني" required></div>
+          <div class="input-group"><span>🔑</span><input type="password" id="authPass" placeholder="كلمة المرور" required minlength="4"></div>
+          <button type="submit" class="btn-primary full-width" id="authBtn">دخول</button>
+        </form>
+        <p class="toggle-auth">ليس لديك حساب؟ <a onclick="toggleAuthMode()">إنشاء حساب</a></p>
+      </div>
+    </section>
+
+    <section id="area2" class="area">
+      <div class="hero-section">
+        <h1 class="hero-title">unteck strosi</h1>
+        <p class="hero-subtitle">أكتب ، أنشر ، أبدع</p>
+        <button class="btn-primary hero-btn" onclick="showArea('area5')">🚀 ابدأ رحلتك الآن</button>
+      </div>
+      <hr class="divider" style="margin: 50px auto;">
+      <h2 style="text-align:center; color:var(--accent); margin-bottom:25px; font-size:clamp(1.4rem, 3vw, 1.8rem);">🔥 الأكثر إعجاباً</h2>
+      <div id="topStories" class="stories-grid"></div>
+    </section>
+
+    <section id="area3" class="area">
+      <h2>📚 مكتبة القصص</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ابحث عن قصة..." onkeyup="searchStories()">
+        <button class="btn-primary" onclick="searchStories()">🔍</button>
+      </div>
+      <div id="publicStories" class="stories-grid"></div>
+    </section>
+
+    <section id="area4" class="area">
+      <h2>👤 حسابي</h2>
+      <div id="accountInfo" class="card" style="display:none;text-align:center;">
+        <p><strong>الإيميل:</strong> <span id="userEmail"></span></p>
+        <p><strong>عدد قصصك:</strong> <span id="userStoryCount">0</span></p>
+        <p><strong>تاريخ الانضمام:</strong> <span id="userJoined"></span></p>
+        <button class="btn-outline" onclick="logout()" style="margin-top:10px;">🚪 تسجيل الخروج</button>
+      </div>
+      <div id="myStories" class="stories-grid" style="margin-top:20px;"></div>
+    </section>
+
+    <section id="area5" class="area">
+      <h2>✍️ اكتب قصتك</h2>
+      <textarea id="storyContent" class="story-box" placeholder="ابدأ الكتابة هنا..."></textarea>
+      <button class="btn-primary" onclick="goToPublish()">التالي ⬅️</button>
+    </section>
+
+    <section id="area6" class="area">
+      <h3>⚙️ تفاصيل النشر</h3>
+      <input type="text" id="storyTitle" placeholder="عنوان القصة" class="story-input">
+      <div class="image-upload" onclick="document.getElementById('storyImg').click()">
+        <img id="previewImg" src="" alt="" style="display:none;">
+        <span id="uploadPlaceholder">📷 اضغط لإضافة غلاف</span>
+      </div>
+      <input type="file" id="storyImg" accept="image/*" onchange="previewImage(this)" hidden>
+      <p id="pageCount">📄 الصفحات: 1</p>
+      <div class="btns-row">
+        <button class="btn-outline" onclick="showArea('area5')">رجوع</button>
+        <button class="btn-primary" onclick="publishStory()">✅ نشر</button>
+      </div>
+    </section>
+
+    <section id="area7" class="area">
+      <button class="btn-outline" onclick="goBackFromStory()" style="margin-bottom:20px;">← رجوع</button>
+      <article class="story-reader">
+        <h1 id="readerTitle" class="gradient-text" style="text-align:center;margin-bottom:10px;"></h1>
+        <div class="reader-meta">
+          <span id="readerAuthor"></span> | <span id="readerDate"></span> | <span id="readerPages"></span>
+        </div>
+        <img id="readerImg" src="" alt="غلاف" style="display:none;width:100%;max-height:400px;object-fit:cover;border-radius:12px;margin:20px 0;">
+        <div id="readerContent" class="reader-content"></div>
+        <div class="like-container" style="text-align:center;margin-top:30px;">
+          <button class="like-btn-large" onclick="likeCurrentStory()">❤️ إعجاب <span id="readerLikeCount">0</span></button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="socials">
+      <a href="https://github.com/brahimkha959-spec" class="soc-icon github" title="GitHub">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      </a>
+      <a href="https://chat.google.com/u/0/dm/brahimkhalf959@gmail.com" class="soc-icon google" title="Google">G</a>
+      <a href="https://www.instagram.com/brahimkha71?igsh=YzljYTk1ODg3Zg==" class="soc-icon instagram" title="Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+    </div>
+    <hr>
+    <p>© 2026 Unteck Strosi | منصة القصص العربية</p>
+  </footer>
+
+</body>
+<script type="module">
+// ========== إعداد Firebase ==========
+// 👇 ضع هنا بيانات مشروعك من Firebase Console
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { 
+  getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc,
+  query, orderBy, onSnapshot, getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "ضع_API_KEY_هنا",
+  authDomain: "ضع_AUTH_DOMAIN_هنا",
+  projectId: "ضع_PROJECT_ID_هنا",
+  storageBucket: "ضع_STORAGE_BUCKET_هنا",
+  messagingSenderId: "ضع_SENDER_ID_هنا",
+  appId: "ضع_APP_ID_هنا"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storiesRef = collection(db, "stories");
+
+// ===== المستخدمين في localStorage (محلي) =====
+let DB = JSON.parse(localStorage.getItem("unteckDB")) || { users: [] };
+let currentReadingId = null;
+let previousArea = 'area3';
+let allStories = []; // كاش للقصص من Firebase
+
+function saveLocalDB() { localStorage.setItem("unteckDB", JSON.stringify(DB)); }
+function getCurrentUser() { return JSON.parse(localStorage.getItem('currentUser')); }
+function isUserLiked(story) {
+  const user = getCurrentUser();
+  return user && story.likedBy && story.likedBy.includes(user.email);
+}
+
+// ===== حفظ قصة في Firebase =====
+async function saveStoryToFirebase(story) {
+  try {
+    const docRef = await addDoc(storiesRef, story);
+    return docRef.id;
+  } catch(e) {
+    showNotification('❌ خطأ في الاتصال بالسيرفر');
+    return null;
+  }
+}
+
+// ===== جلب كل القصص من Firebase =====
+async function fetchStoriesFromFirebase() {
+  try {
+    const q = query(storiesRef, orderBy("timestamp", "desc"));
+    const snapshot = await getDocs(q);
+    allStories = snapshot.docs.map(d => ({ ...d.data(), firebaseId: d.id }));
+    return allStories;
+  } catch(e) {
+    return [];
+  }
+}
+
+// ===== تحديث إعجاب في Firebase =====
+async function updateLikeInFirebase(firebaseId, likes, likedBy) {
+  try {
+    await updateDoc(doc(db, "stories", firebaseId), { likes, likedBy });
+  } catch(e) {
+    showNotification('❌ خطأ في تحديث الإعجاب');
+  }
+}
+
+// ===== حذف قصة من Firebase =====
+async function deleteStoryFromFirebase(firebaseId) {
+  try {
+    await deleteDoc(doc(db, "stories", firebaseId));
+  } catch(e) {
+    showNotification('❌ خطأ في الحذف');
+  }
+}
+
+// ===== تعديل قصة في Firebase =====
+async function updateStoryInFirebase(firebaseId, data) {
+  try {
+    await updateDoc(doc(db, "stories", firebaseId), data);
+  } catch(e) {
+    showNotification('❌ خطأ في التعديل');
+  }
+}
+
+function updateNavVisibility() {
+  const nav = document.getElementById('mainNav');
+  const user = getCurrentUser();
+  if(nav) nav.style.display = user ? 'flex' : 'none';
+}
+
+function showArea(id) {
+  if(id !== 'area7') previousArea = id;
+  document.querySelectorAll('.area').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(id === 'area3') loadPublicStories();
+  if(id === 'area4') loadAccount();
+  if(id === 'area2') loadTopStories();
+}
+
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+}
+
+let isLoginMode = true;
+function toggleAuthMode() {
+  isLoginMode = !isLoginMode;
+  document.getElementById('authTitle').textContent = isLoginMode ? 'تسجيل الدخول' : 'إنشاء حساب';
+  document.getElementById('authDesc').textContent = isLoginMode ? 'أدخل بريدك وكلمة المرور' : 'سجّل بياناتك';
+  document.getElementById('authBtn').textContent = isLoginMode ? 'دخول' : 'تسجيل';
+  document.querySelector('.toggle-auth').innerHTML = isLoginMode 
+    ? 'ليس لديك حساب؟ <a onclick="toggleAuthMode()">إنشاء حساب</a>'
+    : 'لديك حساب؟ <a onclick="toggleAuthMode()">دخول</a>';
+}
+
+function handleAuth(e) {
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  if(isLoginMode) {
+    const user = DB.users.find(u => u.email === email && u.pass === pass);
+    if(user) {
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      showNotification('✅ تم الدخول بنجاح!');
+      updateNavVisibility();
+      showArea('area2');
+    } else showNotification('❌ بيانات غير صحيحة');
+  } else {
+    if(DB.users.some(u => u.email === email)) { showNotification('⚠️ البريد مسجل مسبقاً'); return; }
+    DB.users.push({ id: Date.now(), email, pass, joined: new Date().toLocaleDateString('ar-EG') });
+    saveLocalDB();
+    showNotification('🎉 تم إنشاء الحساب بنجاح!');
+    toggleAuthMode();
+  }
+  e.target.reset();
+}
+
+function logout() {
+  localStorage.removeItem('currentUser');
+  updateNavVisibility();
+  showArea('area1');
+  showNotification('👋 تم تسجيل الخروج');
+}
+
+function showNotification(message) {
+  const notif = document.createElement('div');
+  notif.className = 'notification';
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 3000);
+}
+
+let currentDraft = { content: '', title: '', img: '' };
+function goToPublish() {
+  const content = document.getElementById('storyContent').value.trim();
+  if(content.length < 10) return showNotification('⚠️ اكتب 10 أحرف على الأقل');
+  currentDraft.content = content;
+  document.getElementById('pageCount').textContent = `📄 الصفحات: ${Math.max(1, Math.ceil(content.length/500))}`;
+  showArea('area6');
+}
+
+function previewImage(input) {
+  if(input.files?.[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('previewImg').style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+      currentDraft.img = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+async function publishStory() {
+  const user = getCurrentUser();
+  if(!user) return showNotification('🔒 سجل الدخول أولاً');
+  const title = document.getElementById('storyTitle').value.trim() || 'قصة بدون عنوان';
+  const btn = document.querySelector('#area6 .btn-primary');
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ جاري النشر...'; }
+  const story = {
+    id: Date.now(), authorEmail: user.email, title, content: currentDraft.content,
+    image: currentDraft.img, date: new Date().toLocaleDateString('ar-EG'),
+    pages: Math.max(1, Math.ceil(currentDraft.content.length/500)), likes: 0, likedBy: [],
+    timestamp: Date.now()
+  };
+  const fid = await saveStoryToFirebase(story);
+  if(!fid) { if(btn) { btn.disabled=false; btn.textContent='✅ نشر'; } return; }
+  story.firebaseId = fid;
+  allStories.unshift(story);
+  showNotification('✅ تم نشر القصة بنجاح! يراها الجميع الآن 🌍');
+  if(btn) { btn.disabled=false; btn.textContent='✅ نشر'; }
+  document.getElementById('storyTitle').value = '';
+  document.getElementById('storyContent').value = '';
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('uploadPlaceholder').style.display = 'block';
+  currentDraft = { content: '', title: '', img: '' };
+  showArea('area4');
+}
+
+function createStoryCard(story, isOwner = false) {
+  const hasLiked = isUserLiked(story);
+  const btnStyle = hasLiked ? 'style="background:#ffe0e0;color:#e74c3c;font-weight:bold;"' : '';
+  const btnIcon = hasLiked ? '❤️' : '🤍';
+  const controls = isOwner ? `
+    <div style="position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:3;">
+      <button class="like-btn-mini" style="background:#3498db;color:white;" onclick="event.stopPropagation();editStory(${story.id})">✏️</button>
+      <button class="like-btn-mini" style="background:#e74c3c;color:white;" onclick="event.stopPropagation();deleteStory(${story.id})">🗑️</button>
+    </div>` : '';
+  const cover = story.image 
+    ? `<img src="${story.image}" class="card-cover" loading="lazy">`
+    : `<div class="card-placeholder">📖</div>`;
+  return `
+    <div class="story-card" onclick="openStory(${story.id})">
+      ${controls}
+      <button class="like-btn-mini" ${btnStyle} onclick="event.stopPropagation();likeStory(${story.id})">${btnIcon} ${story.likes||0}</button>
+      ${cover}
+      <div class="card-content">
+        <div><h4>${story.title}</h4><p>${story.content.substring(0,65)}...</p></div>
+        <small>📄 ${story.pages} | 📅 ${story.date}</small>
+      </div>
+    </div>`;
+}
+
+async function likeStory(id) {
+  const user = getCurrentUser();
+  if(!user) return showNotification('🔒 سجل الدخول للإعجاب');
+  const story = allStories.find(s => s.id === id);
+  if(!story || !story.likedBy) return;
+  if(story.likedBy.includes(user.email)) return showNotification('✅ أعجبت مسبقاً');
+  story.likedBy.push(user.email);
+  story.likes = (story.likes||0) + 1;
+  await updateLikeInFirebase(story.firebaseId, story.likes, story.likedBy);
+  showNotification('❤️ تم الإعجاب!');
+  loadPublicStories();
+  loadAccount();
+  loadTopStories();
+  if(currentReadingId === id) updateReaderLikeButton(story);
+}
+
+function openStory(id) {
+  const story = allStories.find(s => s.id === id);
+  if(!story) return;
+  currentReadingId = id;
+  document.getElementById('readerTitle').textContent = story.title;
+  document.getElementById('readerAuthor').textContent = `✍️ ${story.authorEmail.split('@')[0]}`;
+  document.getElementById('readerDate').textContent = `📅 ${story.date}`;
+  document.getElementById('readerPages').textContent = `📄 ${story.pages} صفحات`;
+  updateReaderLikeButton(story);
+  const img = document.getElementById('readerImg');
+  if(story.image) { img.src = story.image; img.style.display = 'block'; }
+  else img.style.display = 'none';
+  document.getElementById('readerContent').textContent = story.content;
+  showArea('area7');
+}
+
+function updateReaderLikeButton(story) {
+  const hasLiked = isUserLiked(story);
+  const btn = document.querySelector('.like-btn-large');
+  const count = document.getElementById('readerLikeCount');
+  if(!btn || !count) return;
+  count.textContent = story.likes||0;
+  if(hasLiked) {
+    btn.style.background = 'linear-gradient(135deg,#c0392b,#e74c3c)';
+    btn.innerHTML = `✅ أعجبت <span id="readerLikeCount">${story.likes}</span>`;
+    btn.style.cursor = 'default';
+  } else {
+    btn.style.background = 'linear-gradient(135deg,#ff4757,#ff6b81)';
+    btn.innerHTML = `❤️ إعجاب <span id="readerLikeCount">${story.likes}</span>`;
+    btn.style.cursor = 'pointer';
+  }
+}
+
+function likeCurrentStory() { if(currentReadingId) likeStory(currentReadingId); }
+function goBackFromStory() { showArea(previousArea); }
+
+async function deleteStory(id) {
+  const user = getCurrentUser();
+  const story = allStories.find(s => s.id === id);
+  if(!user || !story || story.authorEmail !== user.email) return showNotification('❌ غير مسموح');
+  if(!confirm('⚠️ حذف نهائي؟')) return;
+  await deleteStoryFromFirebase(story.firebaseId);
+  allStories = allStories.filter(s => s.id !== id);
+  showNotification('✅ تم حذف القصة');
+  loadAccount();
+  loadPublicStories();
+  loadTopStories();
+}
+
+async function editStory(id) {
+  const user = getCurrentUser();
+  const story = allStories.find(s => s.id === id);
+  if(!user || !story || story.authorEmail !== user.email) return showNotification('❌ غير مسموح');
+  const newTitle = prompt('العنوان:', story.title);
+  if(newTitle === null) return;
+  const newContent = prompt('المحتوى (أول 300 حرف):', story.content.substring(0,300));
+  if(newContent === null) return;
+  story.title = newTitle.trim() || story.title;
+  if(newContent.trim()) story.content = newContent.trim();
+  story.date = new Date().toLocaleDateString('ar-EG');
+  await updateStoryInFirebase(story.firebaseId, { title: story.title, content: story.content, date: story.date });
+  showNotification('✅ تم تعديل القصة');
+  loadAccount();
+  loadPublicStories();
+  loadTopStories();
+  if(currentReadingId === id) openStory(id);
+}
+
+function searchStories() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const grid = document.getElementById('publicStories');
+  if(!grid) return;
+  
+  let filtered = allStories;
+  if(query) {
+    filtered = allStories.filter(s => 
+      s.title.toLowerCase().includes(query) || 
+      s.content.toLowerCase().includes(query) ||
+      s.authorEmail.toLowerCase().includes(query)
+    );
+  }
+  
+  grid.innerHTML = filtered.length 
+    ? filtered.map(s => createStoryCard(s, false)).join('')
+    : '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">لا توجد نتائج 🔍</p>';
+}
+
+async function loadTopStories() {
+  const grid = document.getElementById('topStories');
+  if(!grid) return;
+  grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">⏳ جاري التحميل...</p>';
+  if(allStories.length === 0) await fetchStoriesFromFirebase();
+  const top = [...allStories].sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 4);
+  grid.innerHTML = top.length 
+    ? top.map(s => createStoryCard(s, false)).join('')
+    : '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">كن أول من ينشر قصة مميزة 🔥</p>';
+}
+
+async function loadPublicStories() {
+  const grid = document.getElementById('publicStories');
+  if(!grid) return;
+  grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">⏳ جاري التحميل...</p>';
+  await fetchStoriesFromFirebase();
+  grid.innerHTML = allStories.length ? allStories.map(s => createStoryCard(s, false)).join('')
+    : '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">لا توجد قصص بعد 📚</p>';
+}
+
+function loadAccount() {
+  const user = getCurrentUser();
+  const info = document.getElementById('accountInfo');
+  const grid = document.getElementById('myStories');
+  if(!info || !grid) return;
+  if(!user) {
+    info.style.display = 'none';
+    grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">سجّل الدخول لعرض قصصك</p>';
+    return;
+  }
+  info.style.display = 'block';
+  document.getElementById('userEmail').textContent = user.email;
+  document.getElementById('userJoined').textContent = user.joined;
+  const myStories = allStories.filter(s => s.authorEmail === user.email);
+  document.getElementById('userStoryCount').textContent = myStories.length;
+  grid.innerHTML = myStories.length ? myStories.map(s => createStoryCard(s, true)).join('')
+    : '<p style="color:var(--muted);text-align:center;grid-column:1/-1;">لم تنشر بعد ✍️</p>';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+  updateNavVisibility();
+  if(getCurrentUser()) showArea('area2'); else showArea('area1');
+});
+
+// تصدير الدوال للـ HTML (مطلوب مع type="module")
+window.showArea = showArea;
+window.toggleDark = toggleDark;
+window.toggleAuthMode = toggleAuthMode;
+window.handleAuth = handleAuth;
+window.logout = logout;
+window.goToPublish = goToPublish;
+window.previewImage = previewImage;
+window.publishStory = publishStory;
+window.likeStory = likeStory;
+window.openStory = openStory;
+window.likeCurrentStory = likeCurrentStory;
+window.goBackFromStory = goBackFromStory;
+window.deleteStory = deleteStory;
+window.editStory = editStory;
+window.searchStories = searchStories;// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCDDhIC0ZJYiCkCVIBAXR_CDRG0d2MqQaQ",
+  authDomain: "stories-7087b.firebaseapp.com",
+  projectId: "stories-7087b",
+  storageBucket: "stories-7087b.firebasestorage.app",
+  messagingSenderId: "501818896522",
+  appId: "1:501818896522:web:15ed35b1095a3620cbfd73",
+  measurementId: "G-FNJ42483P3"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+</script>
+</html>
